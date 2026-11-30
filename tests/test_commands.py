@@ -502,6 +502,7 @@ def test_generate_embeddings_load_command(run_id):
                 "bulk-update-embeddings",
                 "--source=testsource",
                 f"--run-id={run_id}",
+                "--workers=2",
                 "s3://test-timdex-bucket/dataset",
             ],
         }

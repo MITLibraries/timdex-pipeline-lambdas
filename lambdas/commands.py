@@ -272,6 +272,7 @@ def generate_embeddings_load_command(input_payload: "InputPayload") -> dict:
                 "bulk-update-embeddings",
                 f"--source={input_payload.source}",
                 f"--run-id={input_payload.run_id}",
+                "--workers=2",
                 CONFIG.s3_timdex_dataset_location,
             ],
         }
