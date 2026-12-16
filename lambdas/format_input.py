@@ -321,7 +321,7 @@ def handle_transform(input_payload: InputPayload, result: ResultPayload) -> Resu
                 and action in ('index')
                 """,
                 params=[input_payload.source],
-            ).fetchone()[0]
+            ).fetchall()[0][0]
 
             if record_count == 0:
                 result.next_step = "exit-ok"
@@ -441,7 +441,7 @@ def handle_embeddings_create(
         and action in ('index')
         """,
         params=[input_payload.run_id],
-    ).fetchone()[0]
+    ).fetchall()[0][0]
 
     # exit early if no records to create embeddings for
     if record_count == 0:
@@ -493,7 +493,7 @@ def handle_embeddings_load(
         where run_id = ?
         """,
         params=[input_payload.run_id],
-    ).fetchone()[0]
+    ).fetchall()[0][0]
 
     # exit early if no embeddings to load
     if embeddings_count == 0:
@@ -535,7 +535,7 @@ def handle_fulltexts_harvest(
         and action in ('index')
         """,
         params=[input_payload.run_id],
-    ).fetchone()[0]
+    ).fetchall()[0][0]
 
     # exit early if no records to harvest fulltext for
     if record_count == 0:
@@ -569,7 +569,7 @@ def handle_fulltexts_load(
         where run_id = ?
         """,
         params=[input_payload.run_id],
-    ).fetchone()[0]
+    ).fetchall()[0][0]
 
     # exit early if no fulltexts to load
     if fulltexts_count == 0:

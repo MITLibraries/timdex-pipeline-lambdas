@@ -1,5 +1,6 @@
 from unittest.mock import patch
 
+import duckdb
 import pytest
 from freezegun import freeze_time
 
@@ -335,7 +336,7 @@ def test_transform_commands_patch_required_input_fields(run_id, run_timestamp):
     }
     input_payload = InputPayload.from_event(event)
     with patch("lambdas.format_input.TIMDEXDataset") as mock_dataset:
-        mock_dataset.return_value.conn.query.return_value.fetchone.return_value = (42,)
+        mock_dataset.return_value.conn.query.return_value = duckdb.sql("SELECT 42")
         response = commands.generate_transform_commands(input_payload)
     assert response == {
         "transform-commands": [

@@ -1,5 +1,7 @@
 from unittest.mock import patch
 
+import duckdb
+
 from lambdas import format_input
 
 
@@ -339,7 +341,7 @@ def test_lambda_handler_with_next_step_transform_patch(run_timestamp):
         "patch": {"strategy": "timdex-dataset"},
     }
     with patch("lambdas.format_input.TIMDEXDataset") as mock_dataset:
-        mock_dataset.return_value.conn.query.return_value.fetchone.return_value = (42,)
+        mock_dataset.return_value.conn.query.return_value = duckdb.sql("SELECT 42")
         response = format_input.lambda_handler(event, {})
     assert response == {
         "next-step": "load",
@@ -482,7 +484,7 @@ def test_lambda_handler_with_next_step_embeddings_create_skip_source():
     }
 
     with patch("lambdas.format_input.TIMDEXDataset") as mock_dataset:
-        mock_dataset.return_value.conn.query.return_value.fetchone.return_value = (0,)
+        mock_dataset.return_value.conn.query.return_value = duckdb.sql("SELECT 0")
         response = format_input.lambda_handler(event, {})
 
     assert response["next-step"] == "exit-ok"
@@ -500,7 +502,7 @@ def test_lambda_handler_with_next_step_embeddings_load_skip_source():
     }
 
     with patch("lambdas.format_input.TIMDEXDataset") as mock_dataset:
-        mock_dataset.return_value.conn.query.return_value.fetchone.return_value = (0,)
+        mock_dataset.return_value.conn.query.return_value = duckdb.sql("SELECT 0")
         response = format_input.lambda_handler(event, {})
 
     assert response["next-step"] == "exit-ok"
@@ -555,7 +557,7 @@ def test_lambda_handler_with_next_step_fulltexts_harvest_no_records(run_id):
     }
 
     with patch("lambdas.format_input.TIMDEXDataset") as mock_dataset:
-        mock_dataset.return_value.conn.query.return_value.fetchone.return_value = (0,)
+        mock_dataset.return_value.conn.query.return_value = duckdb.sql("SELECT 0")
         response = format_input.lambda_handler(event, {})
 
     assert response["next-step"] == "exit-ok"
@@ -575,7 +577,7 @@ def test_lambda_handler_with_next_step_fulltexts_harvest_records_present(run_id)
     }
 
     with patch("lambdas.format_input.TIMDEXDataset") as mock_dataset:
-        mock_dataset.return_value.conn.query.return_value.fetchone.return_value = (42,)
+        mock_dataset.return_value.conn.query.return_value = duckdb.sql("SELECT 42")
         response = format_input.lambda_handler(event, {})
 
     assert response["next-step"] == "fulltexts-load"
@@ -596,7 +598,7 @@ def test_lambda_handler_with_next_step_fulltexts_load_no_fulltexts(run_id):
     }
 
     with patch("lambdas.format_input.TIMDEXDataset") as mock_dataset:
-        mock_dataset.return_value.conn.query.return_value.fetchone.return_value = (0,)
+        mock_dataset.return_value.conn.query.return_value = duckdb.sql("SELECT 0")
         response = format_input.lambda_handler(event, {})
 
     assert response["next-step"] == "exit-ok"
@@ -614,7 +616,7 @@ def test_lambda_handler_with_next_step_fulltexts_load_fulltexts_present(run_id):
     }
 
     with patch("lambdas.format_input.TIMDEXDataset") as mock_dataset:
-        mock_dataset.return_value.conn.query.return_value.fetchone.return_value = (42,)
+        mock_dataset.return_value.conn.query.return_value = duckdb.sql("SELECT 42")
         response = format_input.lambda_handler(event, {})
 
     assert response["next-step"] == "end"

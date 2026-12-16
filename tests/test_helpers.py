@@ -4,7 +4,7 @@ from unittest.mock import MagicMock, patch
 
 import pandas as pd
 import pytest
-from duckdb import CatalogException
+from duckdb import CatalogException, connect
 from freezegun import freeze_time
 
 from lambdas import errors, helpers
@@ -291,10 +291,21 @@ def test_list_s3_files_by_prefix_no_files_raises_error():
         helpers.list_s3_files_by_prefix("test-timdex-bucket", "the/right-prefix")
 
 
+def test_dataset_records_exist_for_run(run_id):
+    with connect() as conn, patch("lambdas.helpers.TIMDEXDataset") as mock_dataset:
+        mock_dataset.return_value.conn = conn
+        conn.execute("CREATE SCHEMA metadata")
+        conn.execute("CREATE TABLE metadata.records (run_id VARCHAR, action VARCHAR)")
+        conn.execute("INSERT INTO metadata.records VALUES (?, 'index')", [run_id])
+
+        assert helpers.dataset_records_exist_for_run(run_id)
+        assert not helpers.dataset_records_exist_for_run("other-run")
+
+
 def _query_result(count: int) -> MagicMock:
     """Mock a duckdb query result that returns a single count."""
     result = MagicMock()
-    result.fetchone.return_value = (count,)
+    result.fetchall.return_value = [(count,)]
     return result
 
 
