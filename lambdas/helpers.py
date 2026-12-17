@@ -149,7 +149,7 @@ def dataset_records_exist_for_run(run_id: str) -> bool:
         and action in ('index','delete')
         """,
         params=[run_id],
-    ).fetchone()[0]
+    ).fetchall()[0][0]
     return etl_run_count > 0
 
 
@@ -168,7 +168,7 @@ def get_run_metrics(run_id: str) -> dict:
         where run_id = ?
         ;""",
         params=[run_id],
-    ).fetchone()[0]
+    ).fetchall()[0][0]
 
     actions_count = pd.DataFrame()
     if records_count > 0:
@@ -194,7 +194,7 @@ def get_run_metrics(run_id: str) -> dict:
             where run_id = ?
             ;""",
             params=[run_id],
-        ).fetchone()[0]
+        ).fetchall()[0][0]
     except CatalogException as exception:
         logger.warning(exception)
         embeddings_count = 0
@@ -209,7 +209,7 @@ def get_run_metrics(run_id: str) -> dict:
             where run_id = ?
             ;""",
             params=[run_id],
-        ).fetchone()[0]
+        ).fetchall()[0][0]
     except CatalogException as exception:
         logger.warning(exception)
         fulltexts_count = 0
